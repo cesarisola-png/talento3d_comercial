@@ -504,26 +504,18 @@ if "analysis" in st.session_state:
     st.markdown('</div>', unsafe_allow_html=True)
  
     st.markdown("---")
-    col_pdf, col_reset = st.columns([1, 4])
-    with col_pdf:
-        st.button("🖨️ Imprimir / Guardar PDF", on_click=lambda: st.markdown(
-            "<script>window.print()</script>", unsafe_allow_html=True
-        ))
-    # Botón JS para imprimir
-    st.markdown("""
-    <button onclick="window.print()" style="
+    st.components.v1.html("""
+    <button onclick="window.parent.print()" style="
         background:#1B2A6B;color:#fff;border:none;border-radius:8px;
-        padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;
-        font-family:'Barlow',sans-serif;letter-spacing:.03em;
-        display:flex;align-items:center;gap:7px;margin-top:8px">
+        padding:10px 22px;font-size:13px;font-weight:600;cursor:pointer;
+        font-family:sans-serif;letter-spacing:.03em;">
         🖨️ Imprimir / Guardar PDF
     </button>
-    """, unsafe_allow_html=True)
+    """, height=50)
  
 # ── FOOTER ─────────────────────────────────────────────────────────────────
 st.markdown("""
 <div style="text-align:center;padding:24px 0 8px;font-size:12px;color:#aaa;letter-spacing:.04em">
   © 2025 <span style="color:#3D9E3D;font-weight:600">Talento 3D</span> · Descubrimos · Diseñamos · Desarrollamos
 </div>
-""", unsafe_allow_html=True)
- 
+""", unsafe_allow_html=True
