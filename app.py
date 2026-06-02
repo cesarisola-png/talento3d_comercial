@@ -518,4 +518,5 @@ st.markdown("""
 <div style="text-align:center;padding:24px 0 8px;font-size:12px;color:#aaa;letter-spacing:.04em">
   © 2025 <span style="color:#3D9E3D;font-weight:600">Talento 3D</span> · Descubrimos · Diseñamos · Desarrollamos
 </div>
-""", unsafe_allow_html=True
+""", unsafe_allow_html=True)
+ 
