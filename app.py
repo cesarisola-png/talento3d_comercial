@@ -2,7 +2,7 @@ import streamlit as st
 import anthropic
 import json
 from datetime import date
-
+ 
 # ── CONFIG ─────────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Talento 3D — Análisis DISC Comercial",
@@ -10,7 +10,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
-
+ 
 # ── DATOS ──────────────────────────────────────────────────────────────────
 APTS = [
     {"id": "prosp",    "label": "Prospección",             "cat": "Cazador",       "rasgos": ["Automotivación", "Entusiasmo"],
@@ -38,7 +38,7 @@ APTS = [
     {"id": "autoctrl", "label": "Auto-control",             "cat": "Habilidades",   "rasgos": ["Paciencia", "Exactitud"],
      "desc": "Capacidad para gestionar situaciones difíciles y emociones. Alta: tranquilo y reposado ante fracasos y presión. Baja: reacciona impulsivamente ante adversidades."},
 ]
-
+ 
 PRESETS = {
     "Hunter":      {"prosp":3,"enfoque":3,"combat":3,"red":1,"satisf":1,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":2},
     "KAM":         {"prosp":1,"enfoque":2,"combat":2,"red":3,"satisf":3,"estrat":3,"compnec":3,"argum":2,"cierre":2,"juego":2,"afirm":2,"autoctrl":3},
@@ -46,7 +46,7 @@ PRESETS = {
     "Inside Sales":{"prosp":3,"enfoque":2,"combat":2,"red":2,"satisf":2,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":2,"autoctrl":2},
     "Personalizado":{"prosp":1,"enfoque":1,"combat":1,"red":1,"satisf":1,"estrat":1,"compnec":1,"argum":1,"cierre":1,"juego":1,"afirm":1,"autoctrl":1},
 }
-
+ 
 PATRONES = [
     (lambda d,i,s,c: d>=55 and i>=55 and s>=55 and c<55,  "Perfil valioso (D+I+S)",       "Independencia, autoconfianza y perseverancia"),
     (lambda d,i,s,c: d>=55 and i>=55 and s<55  and c>=55, "Dinámico (D+I+C)",              "Automotivación, entusiasmo y sensibilidad"),
@@ -64,7 +64,7 @@ PATRONES = [
     (lambda d,i,s,c: d<55  and i<55  and s<55  and c>=55, "Pensador objetivo / Analista (C)","Cooperatividad, precisión y sensibilidad"),
     (lambda d,i,s,c: True,                                 "Perfil equilibrado",            "Sin factor dominante claro"),
 ]
-
+ 
 # ── FUNCIONES ──────────────────────────────────────────────────────────────
 def rasgo_score(rasgo, D, I, S, C):
     mapa = {
@@ -74,17 +74,17 @@ def rasgo_score(rasgo, D, I, S, C):
         "Exactitud": C-I, "Cooperativismo": C-D, "Sensibilidad": C-S,
     }
     return min(100, max(0, mapa.get(rasgo, 0) + 20))
-
+ 
 def apt_score(apt, D, I, S, C):
     scores = [rasgo_score(r, D, I, S, C) for r in apt["rasgos"]]
     return round(sum(scores) / len(scores))
-
+ 
 def detectar_patron(D, I, S, C):
     for fn, nombre, desc in PATRONES:
         if fn(D, I, S, C):
             return nombre, desc
     return "Perfil equilibrado", "Sin factor dominante claro"
-
+ 
 def rasgos_activos(D, I, S, C, umbral=8):
     todos = [
         ("Automotivación", D-S), ("Independencia", D-C), ("Eficiencia", D-I),
@@ -93,25 +93,25 @@ def rasgos_activos(D, I, S, C, umbral=8):
         ("Exactitud", C-I), ("Cooperativismo", C-D), ("Sensibilidad", C-S),
     ]
     return sorted([(l, d) for l, d in todos if d >= umbral], key=lambda x: -x[1])
-
+ 
 def bar_color(score, req):
     needed = (req / 3) * 100
     if score >= needed: return "#3D9E3D"
     if score >= needed * 0.65: return "#d68910"
     return "#c0392b"
-
+ 
 def fit_global(results):
     total_w = sum(r["req"] for r in results)
     total_s = sum(r["score"] * r["req"] for r in results)
     return round(total_s / total_w) if total_w > 0 else 0
-
+ 
 # ── CSS GLOBAL ─────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap');
-
+ 
 html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
-
+ 
 /* Header */
 .t3d-header {
     background: #1B2A6B;
@@ -146,7 +146,7 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
     color: rgba(255,255,255,0.45);
     text-transform: uppercase;
 }
-
+ 
 /* Cards */
 .t3d-card {
     background: #fff;
@@ -179,7 +179,7 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
     flex-shrink: 0;
 }
 .t3d-step-green { background: #3D9E3D; }
-
+ 
 /* Patron badge */
 .patron-badge {
     display: inline-block;
@@ -192,7 +192,7 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
     margin-bottom: 5px;
 }
 .patron-desc { font-size: 13px; color: #6B6B6B; }
-
+ 
 /* Rasgo pills */
 .rasgo-pill {
     display: inline-block;
@@ -206,7 +206,7 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
 .rasgo-alto   { background:#e8f5e8; color:#1e6b1e; border-color:#3D9E3D; }
 .rasgo-medio  { background:#fef6e4; color:#7a5000; border-color:#d68910; }
 .rasgo-leve   { background:#f4f4f4; color:#6B6B6B; border-color:#e0e0e0; }
-
+ 
 /* Métrica */
 .metric-box {
     background: #f4f4f4;
@@ -217,7 +217,7 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
 }
 .metric-val { font-family:'Barlow Condensed',sans-serif; font-size:30px; font-weight:700; }
 .metric-lbl { font-size:11px; color:#6B6B6B; text-transform:uppercase; letter-spacing:.08em; }
-
+ 
 /* Barra */
 .bar-wrap { margin-bottom: 9px; }
 .bar-label-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:3px; }
@@ -227,14 +227,14 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
 .bar-fill  { height:9px; border-radius:5px; transition: width .4s; }
 .bar-req-line { position:absolute; top:-4px; width:2.5px; height:17px; background:#c0392b; border-radius:2px; z-index:2; }
 .bar-num { font-size:12px; font-weight:600; }
-
+ 
 /* Gap items */
 .gap-item { display:flex; gap:9px; margin-bottom:7px; font-size:13px; line-height:1.55; }
 .gap-dot  { width:9px; height:9px; border-radius:50%; flex-shrink:0; margin-top:4px; }
 .dot-ok   { background:#3D9E3D; }
 .dot-warn { background:#d68910; }
 .dot-bad  { background:#c0392b; }
-
+ 
 /* Análisis narrativo */
 .analysis-section { background:#fff; border-radius:10px; padding:22px 24px; border:1px solid rgba(27,42,107,0.08); box-shadow:0 2px 12px rgba(27,42,107,0.06); margin-top:16px; }
 .analysis-content h3 { font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:700; color:#1B2A6B; margin:20px 0 8px; padding-bottom:4px; border-bottom:2px solid #3D9E3D; }
@@ -246,10 +246,10 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
 .analysis-content th { background:#1B2A6B; color:#fff; padding:8px 12px; text-align:left; font-weight:600; }
 .analysis-content td { padding:7px 12px; border-bottom:1px solid #e0e0e0; }
 .analysis-content tr:nth-child(even) td { background:#f4f4f4; }
-
+ 
 /* Cat label */
 .cat-label { font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#3D9E3D; margin:14px 0 6px; }
-
+ 
 /* PDF print */
 @media print {
     .stButton, .stSlider, .stSelectbox, [data-testid="stSidebar"], 
@@ -257,13 +257,13 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
     .t3d-header { background:#1B2A6B !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     body { background:#fff !important; }
 }
-
+ 
 /* Quitar padding Streamlit */
 .block-container { padding-top: 1.5rem !important; }
 div[data-testid="column"] { padding: 0 6px !important; }
 </style>
 """, unsafe_allow_html=True)
-
+ 
 # ── HEADER ─────────────────────────────────────────────────────────────────
 st.markdown("""
 <div class="t3d-header">
@@ -281,7 +281,7 @@ st.markdown("""
   <div class="t3d-header-badge">Análisis DISC Comercial</div>
 </div>
 """, unsafe_allow_html=True)
-
+ 
 # ── DATOS DEL CANDIDATO ────────────────────────────────────────────────────
 st.markdown('<div class="t3d-card"><div class="t3d-card-title"><span class="t3d-step t3d-step-green">✦</span>Datos del candidato</div>', unsafe_allow_html=True)
 c1, c2, c3 = st.columns(3)
@@ -292,29 +292,29 @@ with c2:
 with c3:
     fecha = st.date_input("Fecha de evaluación", value=date.today())
 st.markdown('</div>', unsafe_allow_html=True)
-
+ 
 # ── COLUMNAS PRINCIPALES ───────────────────────────────────────────────────
 col_left, col_right = st.columns([1, 1], gap="medium")
-
+ 
 # ── COLUMNA IZQUIERDA: PERFIL DEL PUESTO ──────────────────────────────────
 with col_left:
     st.markdown('<div class="t3d-card">', unsafe_allow_html=True)
     st.markdown('<div class="t3d-card-title"><span class="t3d-step">1</span>Perfil del puesto</div>', unsafe_allow_html=True)
-
+ 
     preset_sel = st.selectbox("Preset de puesto", list(PRESETS.keys()), key="preset")
-
+ 
     if "reqs" not in st.session_state or st.session_state.get("last_preset") != preset_sel:
         st.session_state.reqs = dict(PRESETS[preset_sel])
         st.session_state.last_preset = preset_sel
-
+ 
     reqs = st.session_state.reqs
-
+ 
     st.markdown("**Importancia por aptitud** (1 = útil · 2 = importante · 3 = crítica)", unsafe_allow_html=False)
-
+ 
     cats = {}
     for a in APTS:
         cats.setdefault(a["cat"], []).append(a)
-
+ 
     for cat, apts in cats.items():
         st.markdown(f'<div class="cat-label">{cat}</div>', unsafe_allow_html=True)
         for a in apts:
@@ -333,24 +333,24 @@ with col_left:
                     format_func=lambda x: ["—", "★☆☆", "★★☆", "★★★"][x]
                 )
                 st.session_state.reqs[a["id"]] = val
-
+ 
     st.markdown('</div>', unsafe_allow_html=True)
-
+ 
 # ── COLUMNA DERECHA: DISC + PATRÓN ────────────────────────────────────────
 with col_right:
     st.markdown('<div class="t3d-card">', unsafe_allow_html=True)
     st.markdown('<div class="t3d-card-title"><span class="t3d-step">2</span>Valores DISC del candidato</div>', unsafe_allow_html=True)
-
+ 
     D = st.slider("D — Dominancia",   0, 100, 60, key="sD")
     I = st.slider("I — Influencia",   0, 100, 55, key="sI")
     S = st.slider("S — Estabilidad",  0, 100, 40, key="sS")
     C = st.slider("C — Concienzudez", 0, 100, 45, key="sC")
-
+ 
     st.divider()
     st.markdown('<div class="t3d-card-title" style="margin-bottom:8px">Patrón detectado</div>', unsafe_allow_html=True)
     patron_n, patron_d = detectar_patron(D, I, S, C)
     st.markdown(f'<div class="patron-badge">{patron_n}</div><div class="patron-desc">{patron_d}</div>', unsafe_allow_html=True)
-
+ 
     activos = rasgos_activos(D, I, S, C)
     if activos:
         pills = ""
@@ -359,20 +359,20 @@ with col_right:
             dot = "●" if nivel == "alto" else "◑" if nivel == "medio" else "○"
             pills += f'<span class="rasgo-pill rasgo-{nivel}">{dot} {label}</span>'
         st.markdown(f'<div style="margin-top:10px;line-height:2.2">{pills}</div>', unsafe_allow_html=True)
-
+ 
     st.markdown('</div>', unsafe_allow_html=True)
-
+ 
 # ── CALCULAR RESULTADOS ────────────────────────────────────────────────────
 reqs_actual = {a["id"]: st.session_state.reqs.get(a["id"], 1) for a in APTS}
 results = [{"a": a, "score": apt_score(a, D, I, S, C), "req": reqs_actual[a["id"]]} for a in APTS]
 fit_pct = fit_global(results)
 fortalezas = [r for r in results if r["req"] >= 2 and r["score"] >= 65]
 brechas    = [r for r in results if r["req"] >= 2 and r["score"] < 45]
-
+ 
 # ── RESULTADO ──────────────────────────────────────────────────────────────
 st.markdown('<div class="t3d-card">', unsafe_allow_html=True)
 st.markdown('<div class="t3d-card-title"><span class="t3d-step t3d-step-green">3</span>Resultado del análisis</div>', unsafe_allow_html=True)
-
+ 
 # Encabezado candidato
 if nombre or empresa:
     info = f"**{nombre}**" if nombre else ""
@@ -380,11 +380,11 @@ if nombre or empresa:
     info += f"  ·  {fecha.strftime('%d/%m/%Y')}"
     st.markdown(info)
     st.divider()
-
+ 
 # Métricas
 fit_color = "#3D9E3D" if fit_pct >= 65 else "#d68910" if fit_pct >= 45 else "#c0392b"
 brec_color = "#c0392b" if len(brechas) > 2 else "#d68910" if len(brechas) > 0 else "#3D9E3D"
-
+ 
 mc1, mc2, mc3 = st.columns(3)
 with mc1:
     st.markdown(f'<div class="metric-box"><div class="metric-val" style="color:{fit_color}">{fit_pct}%</div><div class="metric-lbl">Fit global</div></div>', unsafe_allow_html=True)
@@ -392,9 +392,9 @@ with mc2:
     st.markdown(f'<div class="metric-box"><div class="metric-val" style="color:#3D9E3D">{len(fortalezas)}</div><div class="metric-lbl">Fortalezas clave</div></div>', unsafe_allow_html=True)
 with mc3:
     st.markdown(f'<div class="metric-box"><div class="metric-val" style="color:{brec_color}">{len(brechas)}</div><div class="metric-lbl">Brechas críticas</div></div>', unsafe_allow_html=True)
-
+ 
 st.markdown("<br>", unsafe_allow_html=True)
-
+ 
 # Barras por categoría
 last_cat = ""
 bars_html = ""
@@ -417,17 +417,17 @@ for r in results:
         <div class="bar-req-line" style="left:calc({req_pct}% - 1px)"></div>
       </div>
     </div>"""
-
+ 
 bars_html += '<div style="font-size:11px;color:#6B6B6B;margin-top:8px">🔴 Línea roja = requerimiento del puesto &nbsp;·&nbsp; 🟢 Verde = supera &nbsp;·&nbsp; 🟡 Amarillo = potencial &nbsp;·&nbsp; 🔴 Rojo = brecha</div>'
 st.markdown(bars_html, unsafe_allow_html=True)
-
+ 
 st.divider()
-
+ 
 # Análisis de brechas
 fort_list = sorted([r for r in results if r["req"] >= 2 and r["score"] >= 65], key=lambda x: -x["score"])
 warn_list = [r for r in results if r["req"] >= 2 and r["score"] >= 45 and r["score"] < 65]
 brec_list = sorted([r for r in results if r["req"] >= 2 and r["score"] < 45], key=lambda x: x["score"])
-
+ 
 gaps_html = ""
 if fort_list:
     gaps_html += '<div style="font-size:11px;font-weight:700;color:#1e6b1e;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Fortalezas naturales</div>'
@@ -443,66 +443,66 @@ if brec_list:
         gaps_html += f'<div class="gap-item"><div class="gap-dot dot-bad"></div><div><strong>{r["a"]["label"]}</strong> ({r["score"]}/100) — Requiere compensación, acompañamiento intensivo o rediseño del rol.</div></div>'
 if not gaps_html:
     gaps_html = '<span style="font-size:13px;color:#6B6B6B">Aumentá la importancia (★) de las aptitudes para ver el análisis de brechas.</span>'
-
+ 
 st.markdown(gaps_html, unsafe_allow_html=True)
 st.markdown('</div>', unsafe_allow_html=True)
-
+ 
 # ── ANÁLISIS NARRATIVO IA ──────────────────────────────────────────────────
 st.markdown("---")
 st.markdown('<div class="t3d-card-title" style="font-size:14px;margin-bottom:16px"><span class="t3d-step" style="background:#7B61FF">✦</span>Análisis narrativo completo — IA</div>', unsafe_allow_html=True)
-
+ 
 if st.button("🧠 Generar análisis narrativo", type="primary", use_container_width=False):
     try:
         client = anthropic.Anthropic(api_key=st.secrets["ANTHROPIC_API_KEY"])
     except Exception:
         st.error("No se encontró la API key. Configurala en los secrets de Streamlit Cloud como ANTHROPIC_API_KEY.")
         st.stop()
-
+ 
     apt_list_str = "\n".join([
         f"- {r['a']['label']}: score {r['score']}/100, requerimiento {r['req']}/3"
         for r in results
     ])
     activos_str = ", ".join([l for l, d in rasgos_activos(D, I, S, C)]) or "Sin rasgos dominantes claros"
     fecha_str = fecha.strftime("%d/%m/%Y")
-
+ 
     prompt = f"""Sos un consultor experto en selección comercial usando metodología DISC.
 Realizá un análisis narrativo completo y profesional en español del siguiente candidato para el puesto indicado.
-
+ 
 CANDIDATO: {nombre or 'Sin nombre'}{' — ' + empresa if empresa else ''} — {fecha_str}
 PERFIL DISC: D={D}, I={I}, S={S}, C={C}
 PATRÓN CLÁSICO: {patron_n} — {patron_d}
 RASGOS DOMINANTES: {activos_str}
 PUESTO: {preset_sel}
 FIT GLOBAL CALCULADO: {fit_pct}%
-
+ 
 APTITUDES (score candidato / requerimiento del puesto):
 {apt_list_str}
-
+ 
 Escribí el análisis en formato Markdown con estas cuatro secciones con ## :
 ## Lectura del perfil
 ## Análisis por competencia
 ## Recomendación de contratación
 ## Sugerencias de onboarding
-
+ 
 El análisis debe ser concreto, profundo y accionable. Usá negrita para conceptos clave.
 En "Análisis por competencia" comentá cada aptitud con requerimiento 2/3 o 3/3.
 En "Recomendación" incluí una tabla markdown con dimensiones, exigencia y fit.
 En "Onboarding" dá pasos concretos para las primeras semanas."""
-
+ 
     with st.spinner("Generando análisis con IA..."):
         response = client.messages.create(
-            model="claude-sonnet-4-20250514",
+            model="claude-sonnet-4-5",
             max_tokens=2500,
             messages=[{"role": "user", "content": prompt}]
         )
         analysis_text = response.content[0].text
         st.session_state.analysis = analysis_text
-
+ 
 if "analysis" in st.session_state:
     st.markdown('<div class="analysis-content">', unsafe_allow_html=True)
     st.markdown(st.session_state.analysis)
     st.markdown('</div>', unsafe_allow_html=True)
-
+ 
     st.markdown("---")
     col_pdf, col_reset = st.columns([1, 4])
     with col_pdf:
@@ -519,10 +519,11 @@ if "analysis" in st.session_state:
         🖨️ Imprimir / Guardar PDF
     </button>
     """, unsafe_allow_html=True)
-
+ 
 # ── FOOTER ─────────────────────────────────────────────────────────────────
 st.markdown("""
 <div style="text-align:center;padding:24px 0 8px;font-size:12px;color:#aaa;letter-spacing:.04em">
   © 2025 <span style="color:#3D9E3D;font-weight:600">Talento 3D</span> · Descubrimos · Diseñamos · Desarrollamos
 </div>
 """, unsafe_allow_html=True)
+ 
