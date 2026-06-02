@@ -39,13 +39,37 @@ APTS = [
      "desc": "Capacidad para gestionar situaciones difíciles y emociones. Alta: tranquilo y reposado ante fracasos y presión. Baja: reacciona impulsivamente ante adversidades."},
 ]
  
-PRESETS = {
-    "Hunter":      {"prosp":3,"enfoque":3,"combat":3,"red":1,"satisf":1,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":2},
-    "KAM":         {"prosp":1,"enfoque":2,"combat":2,"red":3,"satisf":3,"estrat":3,"compnec":3,"argum":2,"cierre":2,"juego":2,"afirm":2,"autoctrl":3},
-    "Consultor":   {"prosp":1,"enfoque":1,"combat":1,"red":2,"satisf":3,"estrat":3,"compnec":3,"argum":3,"cierre":1,"juego":1,"afirm":2,"autoctrl":3},
-    "Inside Sales":{"prosp":3,"enfoque":2,"combat":2,"red":2,"satisf":2,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":2,"autoctrl":2},
-    "Personalizado":{"prosp":1,"enfoque":1,"combat":1,"red":1,"satisf":1,"estrat":1,"compnec":1,"argum":1,"cierre":1,"juego":1,"afirm":1,"autoctrl":1},
+# Grupos para el selectbox agrupado
+PRESET_GRUPOS = {
+    "── Genéricos ──": None,
+    "Hunter / Cazador":            {"prosp":3,"enfoque":3,"combat":3,"red":1,"satisf":1,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":2},
+    "Inside Sales":                {"prosp":3,"enfoque":2,"combat":2,"red":2,"satisf":2,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":2,"autoctrl":2},
+    "Consultor Comercial":         {"prosp":1,"enfoque":1,"combat":1,"red":2,"satisf":3,"estrat":3,"compnec":3,"argum":3,"cierre":1,"juego":1,"afirm":2,"autoctrl":3},
+    "── Dirección y Gerencia ──": None,
+    "Director de Ventas":          {"prosp":2,"enfoque":2,"combat":3,"red":3,"satisf":2,"estrat":3,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":3},
+    "Gerente de Ventas B2B":       {"prosp":2,"enfoque":2,"combat":3,"red":3,"satisf":2,"estrat":3,"compnec":3,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":3},
+    "Gerente de Negocios (BDM)":   {"prosp":3,"enfoque":3,"combat":3,"red":3,"satisf":2,"estrat":3,"compnec":3,"argum":3,"cierre":2,"juego":3,"afirm":3,"autoctrl":2},
+    "── Cuentas Clave ──": None,
+    "Key Account Manager (KAM)":   {"prosp":1,"enfoque":2,"combat":2,"red":3,"satisf":3,"estrat":3,"compnec":3,"argum":2,"cierre":2,"juego":2,"afirm":2,"autoctrl":3},
+    "Account Manager":             {"prosp":1,"enfoque":2,"combat":2,"red":3,"satisf":3,"estrat":2,"compnec":3,"argum":2,"cierre":2,"juego":2,"afirm":2,"autoctrl":3},
+    "Ingeniero Comercial / KAM":   {"prosp":1,"enfoque":2,"combat":2,"red":3,"satisf":3,"estrat":3,"compnec":3,"argum":3,"cierre":2,"juego":2,"afirm":2,"autoctrl":3},
+    "── Ejecutivos de Venta ──": None,
+    "Ejecutivo de Ventas":         {"prosp":3,"enfoque":3,"combat":3,"red":2,"satisf":2,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":2},
+    "Vendedor B2B":                {"prosp":2,"enfoque":2,"combat":3,"red":2,"satisf":2,"estrat":2,"compnec":3,"argum":3,"cierre":3,"juego":3,"afirm":2,"autoctrl":2},
+    "Vendedor B2C":                {"prosp":3,"enfoque":3,"combat":2,"red":2,"satisf":2,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":2},
+    "Vendedor Técnico-Consultivo": {"prosp":1,"enfoque":2,"combat":2,"red":2,"satisf":3,"estrat":3,"compnec":3,"argum":3,"cierre":2,"juego":2,"afirm":2,"autoctrl":3},
+    "Vendedor Asesor":             {"prosp":1,"enfoque":2,"combat":2,"red":3,"satisf":3,"estrat":2,"compnec":3,"argum":3,"cierre":2,"juego":1,"afirm":2,"autoctrl":3},
+    "Vendedor Puerta a Puerta":    {"prosp":3,"enfoque":3,"combat":3,"red":1,"satisf":1,"estrat":1,"compnec":2,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":2},
+    "Vendedor Tienda":             {"prosp":1,"enfoque":3,"combat":1,"red":2,"satisf":3,"estrat":1,"compnec":2,"argum":2,"cierre":2,"juego":2,"afirm":2,"autoctrl":3},
+    "── Sectores Específicos ──": None,
+    "Agente Inmobiliario":         {"prosp":2,"enfoque":3,"combat":2,"red":3,"satisf":3,"estrat":2,"compnec":3,"argum":3,"cierre":3,"juego":2,"afirm":2,"autoctrl":3},
+    "Subastador/a":                {"prosp":2,"enfoque":3,"combat":3,"red":2,"satisf":1,"estrat":1,"compnec":1,"argum":3,"cierre":3,"juego":3,"afirm":3,"autoctrl":2},
+    "Distribuidor":                {"prosp":2,"enfoque":2,"combat":2,"red":3,"satisf":3,"estrat":2,"compnec":2,"argum":2,"cierre":2,"juego":2,"afirm":1,"autoctrl":3},
+    "── Personalizado ──": None,
+    "Personalizado":               {"prosp":1,"enfoque":1,"combat":1,"red":1,"satisf":1,"estrat":1,"compnec":1,"argum":1,"cierre":1,"juego":1,"afirm":1,"autoctrl":1},
 }
+ 
+PRESETS = {k: v for k, v in PRESET_GRUPOS.items() if v is not None}
  
 PATRONES = [
     (lambda d,i,s,c: d>=55 and i>=55 and s>=55 and c<55,  "Perfil valioso (D+I+S)",       "Independencia, autoconfianza y perseverancia"),
@@ -252,10 +276,36 @@ html, body, [class*="css"] { font-family: 'Barlow', sans-serif !important; }
  
 /* PDF print */
 @media print {
-    .stButton, .stSlider, .stSelectbox, [data-testid="stSidebar"], 
-    header, footer, .t3d-header-badge { display:none !important; }
+    .stButton, .stSlider, .stSelectbox, [data-testid="stSidebar"],
+    [data-testid="stVerticalBlock"] > div:first-child,
+    header, footer, .t3d-header-badge,
+    button, [data-testid="stExpander"] { display:none !important; }
     .t3d-header { background:#1B2A6B !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    body { background:#fff !important; }
+    body, html, [class*="css"], p, div, span, li, td, th, h1, h2, h3, h4 {
+        background:#fff !important;
+        color:#111 !important;
+        -webkit-print-color-adjust:exact;
+        print-color-adjust:exact;
+    }
+    .t3d-header, .t3d-header * { color:#fff !important; }
+    .t3d-header .name span { color:#3D9E3D !important; }
+    .patron-badge { background:#1B2A6B !important; color:#fff !important; }
+    .rasgo-pill { border:1px solid #ccc !important; }
+    .rasgo-alto { background:#e8f5e8 !important; color:#1e6b1e !important; }
+    .rasgo-medio { background:#fef6e4 !important; color:#7a5000 !important; }
+    .metric-box { background:#f4f4f4 !important; border:1px solid #ccc !important; }
+    .bar-track { background:#e0e0e0 !important; }
+    .analysis-content h3 { color:#1B2A6B !important; border-color:#3D9E3D !important; }
+    .analysis-content table th { background:#1B2A6B !important; color:#fff !important; }
+    .analysis-content table td { color:#111 !important; }
+    .gap-dot { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .dot-ok { background:#3D9E3D !important; }
+    .dot-warn { background:#d68910 !important; }
+    .dot-bad { background:#c0392b !important; }
+    .cat-label { color:#3D9E3D !important; }
+    .bar-fill { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .bar-req-line { background:#c0392b !important; -webkit-print-color-adjust:exact; }
+    .t3d-card { box-shadow:none !important; border:1px solid #ddd !important; }
 }
  
 /* Quitar padding Streamlit */
@@ -301,7 +351,20 @@ with col_left:
     st.markdown('<div class="t3d-card">', unsafe_allow_html=True)
     st.markdown('<div class="t3d-card-title"><span class="t3d-step">1</span>Perfil del puesto</div>', unsafe_allow_html=True)
  
-    preset_sel = st.selectbox("Preset de puesto", list(PRESETS.keys()), key="preset")
+    # Opciones del selectbox: separadores con ── son headers no seleccionables
+    opciones = list(PRESET_GRUPOS.keys())
+    validas = [o for o in opciones if PRESET_GRUPOS[o] is not None]
+    
+    preset_sel = st.selectbox(
+        "Perfil de puesto",
+        opciones,
+        index=opciones.index("Hunter / Cazador"),
+        key="preset",
+        format_func=lambda x: x
+    )
+    # Si eligió un separador, usar el siguiente válido
+    if PRESET_GRUPOS.get(preset_sel) is None:
+        preset_sel = validas[0]
  
     if "reqs" not in st.session_state or st.session_state.get("last_preset") != preset_sel:
         st.session_state.reqs = dict(PRESETS[preset_sel])
@@ -519,4 +582,3 @@ st.markdown("""
   © 2025 <span style="color:#3D9E3D;font-weight:600">Talento 3D</span> · Descubrimos · Diseñamos · Desarrollamos
 </div>
 """, unsafe_allow_html=True)
- 
